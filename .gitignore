@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment variables
+.env
+
+# Logs and data
+logs/
+data/app.db
+data/rate_limit.json
+data/contacts.json
+data/metrics.json
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Landing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .loader { border-top-color: #3498db; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-gray-800 rounded-2xl shadow-2xl p-8">
+        <h1 class="text-3xl font-bold mb-2 text-center">Связаться с разработчиком</h1>
+        <p class="text-gray-400 mb-6 text-center">Оставьте заявку, и мы ответим вам</p>
+        <form id="contactForm" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium mb-1">Имя</label>
+                <input type="text" id="name" required minlength="2" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Иван Петров">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Телефон</label>
+                <input type="tel" id="phone" required class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="+7 999 123-45-67">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Email</label>
+                <input type="email" id="email" required class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="user@example.com">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Комментарий</label>
+                <textarea id="comment" rows="4" required minlength="10" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Опишите ваш запрос..."></textarea>
+            </div>
+            <button type="submit" id="submitBtn" class="w-full bg-blue-600 hover:bg-blue-700 font-semibold py-3 rounded-lg transition duration-200 flex items-center justify-center">
+                <span id="btnText">Отправить</span>
+                <div id="spinner" class="hidden loader w-5 h-5 border-2 border-white border-solid rounded-full ml-2"></div>
+            </button>
+        </form>
+        <div id="result" class="mt-4 text-center hidden"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('contactForm');
+        const resultDiv = document.getElementById('result');
+        const btnText = document.getElementById('btnText');
+        const spinner = document.getElementById('spinner');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            btnText.textContent = 'Отправка...';
+            spinner.classList.remove('hidden');
+
+            const payload = {
+                name: document.getElementById('name').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                comment: document.getElementById('comment').value.trim()
+            };
+
+            try {
+                const response = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="bg-green-800 text-green-200 px-4 py-3 rounded-lg">
+                            ✅ ${data.message}
+                            ${data.sentiment ? `<br>Тональность: <b>${data.sentiment}</b>` : ''}
+                            ${data.category ? `<br>Категория: <b>${data.category}</b>` : ''}
+                        </div>`;
+                    form.reset();
+                } else if (response.status === 429) {
+                    resultDiv.innerHTML = `<div class="bg-yellow-800 text-yellow-200 px-4 py-3 rounded-lg">⚠️ ${data.detail}</div>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="bg-red-800 text-red-200 px-4 py-3 rounded-lg">❌ Ошибка: ${data.detail || 'Что-то пошло не так'}</div>`;
+                }
+                resultDiv.classList.remove('hidden');
+            } catch (err) {
+                resultDiv.innerHTML = `<div class="bg-red-800 text-red-200 px-4 py-3 rounded-lg">❌ Сетевая ошибка</div>`;
+                resultDiv.classList.remove('hidden');
+            } finally {
+                btnText.textContent = 'Отправить';
+                spinner.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
